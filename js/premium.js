@@ -1,4 +1,4 @@
-// Sistema de Desbloqueo Independiente y Acumulativo: Gratis ($0) · PRO ($1.50) · PLUS ($3.00) · PREMIUM ($5.00) — EvaMakeR v3.9.5
+// Sistema de Desbloqueo 100% Independiente por Nivel: Gratis ($0) · PRO ($1.50) · PLUS ($3.00) · PREMIUM ($5.00) + Donativo Libre — EvaMakeR v3.9.5
 window.EvaPremium = (function() {
   // Nueva clave v2 para iniciar con todos los candados nuevos visibles y probarlos paso a paso
   var STORAGE_KEY = 'evamaker_premium_v3';
@@ -52,8 +52,8 @@ window.EvaPremium = (function() {
       var sigs = Array.isArray(obj.sigs) ? obj.sigs : [];
       var hasPro = false, hasPlus = false, hasPrem = false;
       sigs.forEach(function(sg) {
-        if (PREMIUM_HASHES.indexOf(sg) !== -1) { hasPrem = true; hasPlus = true; hasPro = true; }
-        else if (PLUS_HASHES.indexOf(sg) !== -1) { hasPlus = true; hasPro = true; }
+        if (PREMIUM_HASHES.indexOf(sg) !== -1) { hasPrem = true; }
+        else if (PLUS_HASHES.indexOf(sg) !== -1) { hasPlus = true; }
         else if (PRO_HASHES.indexOf(sg) !== -1) { hasPro = true; }
       });
       return { pro: hasPro, plus: hasPlus, premium: hasPrem, sigs: sigs };
@@ -75,15 +75,17 @@ window.EvaPremium = (function() {
     return 'free';
   }
 
-  // PRO ($1.50+) se cumple con PRO, PLUS o PREMIUM
+  // Desbloqueo 100% independiente: cada llave libera únicamente su propio nivel
   function isProUnlocked() { return readState().pro; }
   function isUnlocked() { return isProUnlocked(); }
-  // PLUS ($3.00+) se cumple con PLUS o PREMIUM
   function isPlusUnlocked() { return readState().plus; }
-  // PREMIUM ($5.00+) requiere llave PREMIUM
   function isPremiumUnlocked() { return readState().premium; }
+  function isAllUnlocked() {
+    var st = readState();
+    return !!(st.pro && st.plus && st.premium);
+  }
 
-  // Activación independiente y acumulativa (no borra niveles previos)
+  // Activación 100% independiente por módulo (conserva niveles ya activados sin mezclarlos)
   function activateWithKey(rawKey) {
     var clean = String(rawKey || '').trim();
     if (!clean) return { ok: false, reason: 'empty' };
@@ -98,8 +100,8 @@ window.EvaPremium = (function() {
     var sigs = prev.sigs.slice();
     if (sigs.indexOf(sig) === -1) sigs.push(sig);
     var next = {
-      pro: prev.pro || activatedTier === 'pro' || activatedTier === 'plus' || activatedTier === 'premium',
-      plus: prev.plus || activatedTier === 'plus' || activatedTier === 'premium',
+      pro: prev.pro || activatedTier === 'pro',
+      plus: prev.plus || activatedTier === 'plus',
       premium: prev.premium || activatedTier === 'premium',
       sigs: sigs,
       unlockedAt: new Date().toISOString()
@@ -238,6 +240,13 @@ window.EvaPremium = (function() {
   function isSkeletonRiseLocked() { return !isPremiumUnlocked(); }
   function isGuidedSearchLocked() { return !isPlusUnlocked(); }
   function isSideShareLocked() { return !isProUnlocked(); }
+  function getTemplateTier(id) {
+    if (id === 'creacion_libre') return 'premium';
+    return 'free';
+  }
+  function isTemplateLocked(id) {
+    return getTemplateTier(id) === 'premium' && !isPremiumUnlocked();
+  }
 
   // Sanitiza el estado al previsualizar o exportar según módulos desbloqueados
   function sanitizeState(st) {
@@ -284,6 +293,7 @@ window.EvaPremium = (function() {
     isUnlocked: isUnlocked,
     isPlusUnlocked: isPlusUnlocked,
     isPremiumUnlocked: isPremiumUnlocked,
+    isAllUnlocked: isAllUnlocked,
     activateWithKey: activateWithKey,
     lockAgain: lockAgain,
     getDonateUrl: getDonateUrl,
@@ -315,6 +325,8 @@ window.EvaPremium = (function() {
     isSkeletonRiseLocked: isSkeletonRiseLocked,
     isGuidedSearchLocked: isGuidedSearchLocked,
     isSideShareLocked: isSideShareLocked,
+    getTemplateTier: getTemplateTier,
+    isTemplateLocked: isTemplateLocked,
     sanitizeState: sanitizeState
   };
 })();

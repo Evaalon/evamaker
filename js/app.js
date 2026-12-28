@@ -1460,19 +1460,24 @@
       b.onclick = function() { activeTplCat = b.getAttribute('data-cat'); renderTemplatesModal(); };
     });
 
-    var list = window.EVAMAKER_TEMPLATES.filter(function(t) { return activeTplCat === 'all' || t.cat === activeTplCat; });
+    var list = window.EVAMAKER_TEMPLATES.filter(function(item) { return activeTplCat === 'all' || item.cat === activeTplCat; });
     var grid = document.getElementById('tplGrid');
-    grid.innerHTML = list.map(function(t) {
-      var pal = window.getPaletteById(t.paletteId);
-      var act = state.templateId === t.id ? 'active' : '';
-      return '<button type="button" class="tpl-card ' + act + '" data-pick-tpl="' + t.id + '">'
-        + '<div class="tpl-head"><span class="tpl-num">#' + t.num + '</span><div class="swatches">'
+    grid.innerHTML = list.map(function(tplItem) {
+      var pal = window.getPaletteById(tplItem.paletteId);
+      var act = state.templateId === tplItem.id ? 'active' : '';
+      var isTplPrem = window.EvaPremium && window.EvaPremium.getTemplateTier(tplItem.id) === 'premium';
+      var isTplLocked = window.EvaPremium && window.EvaPremium.isTemplateLocked(tplItem.id);
+      var badgeHtml = isTplLocked
+        ? '<span class="master-tag">' + esc(t('prem_master_badge')) + '</span>'
+        : (isTplPrem ? '<span class="master-tag" style="background:rgba(16,185,129,0.2);border-color:#34d399;color:#a7f3d0;">✅ PREMIUM</span>' : '');
+      return '<button type="button" class="tpl-card ' + act + (isTplLocked ? ' locked-master' : '') + '"' + (isTplLocked ? ' style="border-style:dashed;border-color:rgba(244,114,182,0.62);background:rgba(236,72,153,0.07);"' : '') + ' data-pick-tpl="' + tplItem.id + '">'
+        + '<div class="tpl-head"><span class="tpl-num">#' + tplItem.num + '</span>' + badgeHtml + '<div class="swatches">'
         + '<span class="swatch" style="background:' + pal.headerBg + '"></span>'
         + '<span class="swatch" style="background:' + pal.pageBg + '"></span>'
         + '<span class="swatch" style="background:' + pal.accent + '"></span>'
         + '</div></div>'
-        + '<strong>' + esc(t.name) + '</strong>'
-        + '<span class="tpl-desc">' + esc(t.shortDesc) + '</span>'
+        + '<strong>' + esc(tplItem.name) + '</strong>'
+        + '<span class="tpl-desc">' + esc(tplItem.shortDesc) + '</span>'
         + '</button>';
     }).join('');
 
@@ -1480,6 +1485,11 @@
       b.onclick = function() {
         var tpl = window.EVAMAKER_TEMPLATES.find(function(x) { return x.id === b.getAttribute('data-pick-tpl'); });
         if (!tpl) return;
+        if (window.EvaPremium && window.EvaPremium.isTemplateLocked(tpl.id)) {
+          closeModal('modalTemplates');
+          openPremiumModal(tpl.name, 'premium');
+          return;
+        }
         state = stateFromTemplate(tpl);
         closeModal('modalTemplates');
         renderStep();
@@ -1803,15 +1813,25 @@
   function updatePremiumButtonUI() {
     var btn = document.getElementById('btnOpenPremium');
     if (!btn) return;
-    var tier = window.EvaPremium ? window.EvaPremium.getTier() : 'free';
+    var mods = window.EvaPremium ? window.EvaPremium.getUnlockedModules() : { pro: false, plus: false, premium: false };
     btn.classList.remove('unlocked', 'plus-unlocked', 'master-unlocked');
-    if (tier === 'premium') {
+    var active = [];
+    if (mods.pro) active.push('PRO');
+    if (mods.plus) active.push('PLUS');
+    if (mods.premium) active.push('PREM');
+    if (active.length === 3) {
+      btn.textContent = t('top_all_on', '🏆 Todo Activo');
+      btn.classList.add('master-unlocked');
+    } else if (active.length === 2) {
+      btn.textContent = '✅ ' + active.join(' + ');
+      btn.classList.add(mods.premium ? 'master-unlocked' : 'plus-unlocked');
+    } else if (mods.premium) {
       btn.textContent = t('top_master_on');
       btn.classList.add('master-unlocked');
-    } else if (tier === 'plus') {
+    } else if (mods.plus) {
       btn.textContent = t('top_plus_on');
       btn.classList.add('plus-unlocked');
-    } else if (tier === 'pro') {
+    } else if (mods.pro) {
       btn.textContent = t('top_premium_on');
       btn.classList.add('unlocked');
     } else {
@@ -1841,7 +1861,21 @@
       + '  </div>'
       + '</div>';
 
-    if (mods.premium) {
+    var allUnlocked = !!(mods.pro && mods.plus && mods.premium);
+    var anyUnlocked = !!(mods.pro || mods.plus || mods.premium);
+
+    function handleRelock() {
+      window.EvaPremium.lockAgain();
+      if (state.templateId === 'creacion_libre' && window.EVAMAKER_TEMPLATES && window.EVAMAKER_TEMPLATES.length) {
+        state = stateFromTemplate(window.EVAMAKER_TEMPLATES[0]);
+      }
+      updatePremiumButtonUI();
+      renderPremiumModal();
+      renderStep();
+      updatePreview();
+    }
+
+    if (allUnlocked) {
       body.innerHTML = ''
         + '<div class="safety-banner ok" style="background:rgba(236,72,153,0.18);border-color:rgba(244,114,182,0.58);color:#fce7f3;">' + esc(t('prem_master_unlocked_banner')) + '</div>'
         + statusRow
@@ -1858,13 +1892,7 @@
         + '<button type="button" class="btn btn-sm" id="btnRelockPremium" style="justify-content:center;">' + esc(t('prem_btn_relock')) + '</button>';
 
       var relockBtn = document.getElementById('btnRelockPremium');
-      if (relockBtn) relockBtn.onclick = function() {
-        window.EvaPremium.lockAgain();
-        updatePremiumButtonUI();
-        renderPremiumModal();
-        renderStep();
-        updatePreview();
-      };
+      if (relockBtn) relockBtn.onclick = handleRelock;
       return;
     }
 
@@ -1906,20 +1934,28 @@
         + '</div>'
       : '';
 
+    var masterBoxHtml = !mods.premium
+      ? '<div class="prem-master-box">'
+        + '  <strong style="color:#fbcfe8;">' + esc(t('prem_master_tier_title')) + '</strong>'
+        + '  <ul>'
+        + '    <li>' + esc(t('prem_master_1')) + '</li>'
+        + '    <li>' + esc(t('prem_master_2')) + '</li>'
+        + '    <li>' + esc(t('prem_master_3')) + '</li>'
+        + '    <li>' + esc(t('prem_master_4')) + '</li>'
+        + '  </ul>'
+        + '</div>'
+      : '';
+
+    var masterCtaHtml = !mods.premium
+      ? '  <a class="donate-master-btn" href="' + esc(window.EvaPremium.getDonateUrl(5, 'premium')) + '" target="_blank" rel="noopener noreferrer">' + esc(t('prem_btn_master_5')) + '</a>'
+      : '';
+
     body.innerHTML = ''
       + lockedBanner
       + statusRow
       + proBoxHtml
       + plusBoxHtml
-      + '<div class="prem-master-box">'
-      + '  <strong style="color:#fbcfe8;">' + esc(t('prem_master_tier_title')) + '</strong>'
-      + '  <ul>'
-      + '    <li>' + esc(t('prem_master_1')) + '</li>'
-      + '    <li>' + esc(t('prem_master_2')) + '</li>'
-      + '    <li>' + esc(t('prem_master_3')) + '</li>'
-      + '    <li>' + esc(t('prem_master_4')) + '</li>'
-      + '  </ul>'
-      + '</div>'
+      + masterBoxHtml
       + '<div class="group-card" style="gap:9px;">'
       + '  <div class="group-title"><span>' + esc(t('prem_step1_title')) + '</span></div>'
       + '  <div class="donate-presets-4">'
@@ -1928,7 +1964,7 @@
       + '    <a class="donate-chip" style="background:rgba(236,72,153,0.22);border-color:rgba(244,114,182,0.65);color:#fce7f3;" href="' + esc(window.EvaPremium.getDonateUrl(5, 'premium')) + '" target="_blank" rel="noopener noreferrer">🏆 $5 PREM</a>'
       + '    <a class="donate-chip" href="' + esc(window.EvaPremium.getDonateUrl(0, 'free_support')) + '" target="_blank" rel="noopener noreferrer">💚 Libre</a>'
       + '  </div>'
-      + '  <a class="donate-master-btn" href="' + esc(window.EvaPremium.getDonateUrl(5, 'premium')) + '" target="_blank" rel="noopener noreferrer">' + esc(t('prem_btn_master_5')) + '</a>'
+      + masterCtaHtml
       + '  <a class="donate-main-btn" href="' + esc(window.EvaPremium.getDonateUrl(0, 'free_support')) + '" target="_blank" rel="noopener noreferrer">' + esc(t('prem_btn_free_donate')) + '</a>'
       + '  <p style="font-size:0.74rem;color:var(--muted);text-align:center;">' + esc(t('prem_card_note')) + '</p>'
       + '</div>'
@@ -1941,7 +1977,7 @@
       + '  </div>'
       + '  <div id="premKeyFeedback" class="safety-banner error" style="display:none;"></div>'
       + '</div>'
-      + (tier !== 'free' ? '<button type="button" class="btn btn-sm" id="btnRelockPremium" style="justify-content:center;">' + esc(t('prem_btn_relock')) + '</button>' : '');
+      + (anyUnlocked ? '<button type="button" class="btn btn-sm" id="btnRelockPremium" style="justify-content:center;">' + esc(t('prem_btn_relock')) + '</button>' : '');
 
     var actBtn = document.getElementById('btnActivatePremKey');
     var keyInp = document.getElementById('premKeyInput');
@@ -1963,13 +1999,7 @@
     if (actBtn) actBtn.onclick = tryActivate;
     if (keyInp) keyInp.onkeydown = function(ev) { if (ev.key === 'Enter') { ev.preventDefault(); tryActivate(); } };
     var relockBtn2 = document.getElementById('btnRelockPremium');
-    if (relockBtn2) relockBtn2.onclick = function() {
-      window.EvaPremium.lockAgain();
-      updatePremiumButtonUI();
-      renderPremiumModal();
-      renderStep();
-      updatePreview();
-    };
+    if (relockBtn2) relockBtn2.onclick = handleRelock;
   }
 
   var btnPremTop = document.getElementById('btnOpenPremium');

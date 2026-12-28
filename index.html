@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EvaMakeR — Crea tu Página Web (24 Plantillas Gratis)</title>
+  <meta name="description" content="Creador universal de páginas web sin programar de Davidbom Apps: 24 plantillas gratis, 7 idiomas offline, carrito WhatsApp, pagos PayPal y exportación en un solo index.html.">
+  <meta name="theme-color" content="#0b1120">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="EvaMakeR — Crea tu Página Web sin Programar (24 Plantillas Gratis)">
+  <meta property="og:description" content="Diseña tu sitio web en 3 pasos, 100% desde tu navegador, sin suscripciones y descarga tu propio index.html listo para publicar.">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+    <button type="button" class="brand-btn" id="btnLogoModal" title="Ver logotipo oficial EvaMakeR">
+      <svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="platMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f8fafc"/>
+            <stop offset="50%" stop-color="#cbd5e1"/>
+            <stop offset="100%" stop-color="#64748b"/>
+          </linearGradient>
+        </defs>
+        <g fill="url(#platMetal)">
+          <path d="M44 6h12l3 10a34 34 0 0 1 9 4l9-6 8 8-6 9a34 34 0 0 1 4 9l10 3v12l-10 3a34 34 0 0 1-4 9l6 9-8 8-9-6a34 34 0 0 1-9 4l-3 10H44l-3-10a34 34 0 0 1-9-4l-9 6-8-8 6-9a34 34 0 0 1-4-9L7 56V44l10-3a34 34 0 0 1 4-9l-6-9 8-8 9 6a34 34 0 0 1 9-4z"/>
+          <circle cx="50" cy="50" r="27" fill="#070b14"/>
+        </g>
+        <path d="M40 40 L29 50 L40 60" fill="none" stroke="#ff3b5c" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M54 36 L46 64" fill="none" stroke="#facc15" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M60 40 L71 50 L60 60" fill="none" stroke="#22d3ee" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-name">EvaMakeR</span>
+    </button>
+
+    <div class="top-actions">
+      <select id="langSwitcher" class="lang-select" aria-label="Idioma / Language" title="Cambiar idioma (7 idiomas offline)"><option value="es">🇪🇸 Español</option><option value="en">🇺🇸 English</option><option value="pt">🇧🇷 Português</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option><option value="it">🇮🇹 Italiano</option><option value="sv">🇸🇪 Svenska</option></select>
+      <button type="button" class="btn" id="btnUserProfile" title="Ver perfil de usuario y política 18+">👤 Perfil</button>
+      <button type="button" class="btn btn-premium" id="btnOpenPremium" title="Desbloquear funciones Premium con donativo desde $1 USD">👑 Premium</button>
+      <button type="button" class="btn" id="btnOpenTemplates" data-i18n="top_templates">🎨 24 Plantillas</button>
+      <button type="button" class="btn btn-green" id="btnOpenExport" data-i18n="top_export">💾 Exportar / Publicar</button>
+    </div>
+  </header>
+
+  <!-- ESPACIO DE TRABAJO DIVIDIDO -->
+  <div class="workspace">
+    <!-- PANEL IZQUIERDO: FORMULARIO GUIADO -->
+    <aside class="editor-pane">
+      <div class="steps-bar">
+        <button type="button" class="step-tab active" data-step="1" data-i18n="step1_tab">1. Encabezado</button>
+        <button type="button" class="step-tab" data-step="2" data-i18n="step2_tab">2. Cuerpo y Menús</button>
+        <button type="button" class="step-tab" data-step="3" data-i18n="step3_tab">3. Pie y Cobros</button>
+      </div>
+
+      <div class="form-scroll" id="formScroll"></div>
+
+      <div class="editor-footer">
+        <button type="button" class="btn" id="btnPrevStep" data-i18n="btn_prev">← Atrás</button>
+        <button type="button" class="btn btn-primary" id="btnNextStep">Siguiente →</button>
+      </div>
+    </aside>
+
+    <!-- PANEL DERECHO: VISTA PREVIA EN VIVO -->
+    <section class="preview-pane">
+      <div class="preview-toolbar">
+        <div class="device-switch">
+          <button type="button" class="btn btn-sm btn-primary" id="btnDeviceDesktop" data-i18n="dev_pc">💻 PC</button>
+          <button type="button" class="btn btn-sm" id="btnDeviceMobile" data-i18n="dev_mobile">📱 Móvil</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnRealTab" data-i18n="btn_realtab" title="Abre tu sitio en una pestaña real para probar clic derecho → Abrir en pestaña nueva">↗️ Probar en pestaña real</button>
+      </div>
+      <div class="preview-stage">
+        <iframe id="previewFrame" class="preview-frame" title="Vista previa en vivo de EvaMakeR"></iframe>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: 24 PLANTILLAS EXCLUSIVAS -->
+  <div class="modal-backdrop" id="modalTemplates">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 data-i18n="tpl_modal_title">🎨 24 Plantillas Exclusivas de EvaMakeR</h3>
+          <p style="font-size:0.78rem;color:var(--muted);" data-i18n="tpl_modal_sub">Motor Universal: todas incluyen menús, submenús, paletas premium y carrito a WhatsApp.</p>
+        </div>
+        <button type="button" class="btn btn-sm" data-close="modalTemplates">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="cat-filters" id="tplCatFilters"></div>
+        <div class="tpl-grid" id="tplGrid"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border);">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnSaveJson" data-i18n="btn_save_json">💾 Guardar proyecto (.json)</button>
+            <label class="btn" style="cursor:pointer;">
+              <span data-i18n="btn_load_json">📂 Cargar proyecto (.json)</span>
+              <input type="file" id="loadJsonFile" accept=".json,application/json" style="display:none;">
+            </label>
+            <label class="btn" style="cursor:pointer;">
+              <span data-i18n="btn_custom_html">📂 + Cargar tema HTML personal</span>
+              <input type="file" id="customThemeFile" accept=".html,.htm" style="display:none;">
+            </label>
+          </div>
+          <button type="button" class="btn btn-danger" id="btnResetProject" data-i18n="btn_reset_proj">🧹 Limpiar proyecto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPORTAR Y MANUAL RÁPIDO -->
+  <div class="modal-backdrop" id="modalExport">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 data-i18n="exp_modal_title">💾 Exportar y Publicar tu Página Web</h3>
+          <p style="font-size:0.78rem;color:var(--muted);"><span data-i18n="exp_modal_sub">Archivo index.html 100% autónomo • Peso actual:</span> <strong id="exportSizeKb">0 KB</strong></p>
+        </div>
+        <button type="button" class="btn btn-sm" data-close="modalExport">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="exportSafetyBanner" class="safety-banner ok">✅ Revisión de seguridad aprobada: contenido apto para exportar.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-green" id="btnDownloadHtml" data-i18n="btn_dl_html" style="flex:1;justify-content:center;padding:11px;">⬇️ Descargar archivo index.html</button>
+          <button type="button" class="btn btn-primary" id="btnCopyHtml" data-i18n="btn_copy_html" style="flex:1;justify-content:center;padding:11px;">📋 Copiar código HTML</button>
+        </div>
+
+        <textarea id="exportCodeArea" class="code-preview" readonly></textarea>
+
+        <div>
+          <h4 style="margin-bottom:8px;" data-i18n="manual_heading">📖 Manual Rápido de Publicación</h4>
+          <div class="manual-tabs" id="manualTabs"></div>
+          <div class="manual-box" id="manualContent" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LOGOTIPO OFICIAL EVAMAKER -->
+  <div class="modal-backdrop" id="modalLogo">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <h3 data-i18n="logo_modal_title">⚙️ Identidad Oficial — EvaMakeR</h3>
+        <button type="button" class="btn btn-sm" data-close="modalLogo">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="logo-stage">
+          <div class="play-icon-demo">
+            <svg width="82" height="82" viewBox="0 0 100 100">
+              <defs>
+                <linearGradient id="platMetalBig" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="50%" stop-color="#cbd5e1"/>
+                  <stop offset="100%" stop-color="#64748b"/>
+                </linearGradient>
+              </defs>
+              <g class="gear-spin" fill="url(#platMetalBig)">
+                <path d="M44 6h12l3 10a34 34 0 0 1 9 4l9-6 8 8-6 9a34 34 0 0 1 4 9l10 3v12l-10 3a34 34 0 0 1-4 9l6 9-8 8-9-6a34 34 0 0 1-9 4l-3 10H44l-3-10a34 34 0 0 1-9-4l-9 6-8-8 6-9a34 34 0 0 1-4-9L7 56V44l10-3a34 34 0 0 1 4-9l-6-9 8-8 9 6a34 34 0 0 1 9-4z"/>
+                <circle cx="50" cy="50" r="27" fill="#070b14"/>
+              </g>
+              <path d="M40 40 L29 50 L40 60" fill="none" stroke="#ff3b5c" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M54 36 L46 64" fill="none" stroke="#facc15" stroke-width="5.5" stroke-linecap="round"/>
+              <path d="M60 40 L71 50 L60 60" fill="none" stroke="#22d3ee" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="brand-name" style="font-size:1.7rem;">EvaMakeR</div>
+          <p style="text-align:center;font-size:0.86rem;color:var(--muted);" data-i18n="logo_quote">"Crea tu página web profesional sin saber programar. 24 plantillas gratis."</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL OBLIGATORIO: REGISTRO 18+ Y POLÍTICA ANTI-XXX / VIOLENCIA -->
+  <div class="modal-backdrop gate-backdrop" id="modalRegister">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="modal-head">
+        <div>
+          <h3 data-i18n="reg_title">🛡️ Bienvenido a EvaMakeR — Registro (18+)</h3>
+          <p style="font-size:0.76rem;color:var(--muted);" data-i18n="reg_sub">Guardado 100% local en tu dispositivo (offline). Uso exclusivo para mayores de 18 años.</p>
+        </div>
+        <select id="regLangSwitcher" class="lang-select" aria-label="Idioma / Language"><option value="es">🇪🇸 Español</option><option value="en">🇺🇸 English</option><option value="pt">🇧🇷 Português</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option><option value="it">🇮🇹 Italiano</option><option value="sv">🇸🇪 Svenska</option></select>
+      </div>
+      <div class="modal-body">
+        <form id="registerForm" novalidate style="display:flex;flex-direction:column;gap:11px;">
+          <div class="row-2">
+            <div class="field"><label data-i18n="reg_first">Nombre *</label><input id="regFirst" type="text" placeholder="Ej. David" required></div>
+            <div class="field"><label data-i18n="reg_last">Apellido *</label><input id="regLast" type="text" placeholder="Ej. Osegueda" required></div>
+          </div>
+          <div class="field"><label data-i18n="reg_email">Correo electrónico *</label><input id="regEmail" type="email" placeholder="tu-correo@ejemplo.com" required></div>
+          <div class="row-2">
+            <div class="field"><label data-i18n="reg_country">País *</label><select id="regCountry"></select></div>
+            <div class="field"><label data-i18n="reg_age">Edad (solo mayores de 18) *</label><input id="regAge" type="number" min="1" max="120" placeholder="Ej. 25" required></div>
+          </div>
+
+          <div class="legal-notice-box">
+            <strong data-i18n="reg_legal_title">⚖️ Términos de Uso y Política Cero Tolerancia</strong>
+            <ul>
+              <li data-i18n="reg_legal_1">Mayores de 18 años: EvaMakeR está destinado exclusivamente a usuarios mayores de edad.</li>
+              <li data-i18n="reg_legal_2">Prohibido contenido XXX y violencia: Queda estrictamente prohibido crear o exportar sitios con pornografía, contenido sexual explícito (XXX), violencia gráfica o actividades ilegales.</li>
+              <li data-i18n="reg_legal_3">Responsabilidad: Davidbom Apps / EvaMakeR provee una herramienta offline de diseño y no se responsabiliza por el uso o publicación final que cada usuario dé a su archivo HTML.</li>
+              <li data-i18n="reg_legal_4">Privacidad local: Estos datos se guardan solo en tu navegador/dispositivo y nunca se envían a servidores externos.</li>
+            </ul>
+          </div>
+
+          <label class="switch-row" style="align-items:flex-start;cursor:pointer;">
+            <span style="font-size:0.79rem;line-height:1.4;" data-i18n="reg_terms_check">Confirmo que soy mayor de 18 años y acepto los Términos de Uso y la prohibición de contenido XXX y violencia.</span>
+            <input id="regTerms" type="checkbox" style="margin-top:2px;flex-shrink:0;">
+          </label>
+
+          <div id="regErrorBox" class="safety-banner error" style="display:none;"></div>
+
+          <button type="submit" class="btn btn-green" data-i18n="reg_submit" style="justify-content:center;padding:11px;font-size:0.92rem;">✅ Confirmar y Entrar a EvaMakeR</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PERFIL DE USUARIO Y TÉRMINOS -->
+  <div class="modal-backdrop" id="modalProfile">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <h3 data-i18n="prof_modal_title">👤 Perfil Local y Política de Uso (18+)</h3>
+        <button type="button" class="btn btn-sm" data-close="modalProfile">✕</button>
+      </div>
+      <div class="modal-body" id="profileModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: EVAMAKER PREMIUM (DONATIVO VOLUNTARIO DESDE $1 USD) -->
+  <div class="modal-backdrop" id="modalPremium">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-head">
+        <div>
+          <h3 data-i18n="prem_modal_title">👑 Desbloquear EvaMakeR Premium</h3>
+          <p style="font-size:0.76rem;color:var(--muted);" data-i18n="prem_modal_sub">Apoya el proyecto con un donativo voluntario desde $1 USD (lo que gustes) y libera todos los efectos visuales.</p>
+        </div>
+        <button type="button" class="btn btn-sm" data-close="modalPremium">✕</button>
+      </div>
+      <div class="modal-body" id="premiumModalBody"></div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS MODULARES -->
+  <script src="js/i18n.js"></script>
+  <script src="js/premium.js"></script>
+  <script src="js/safety.js"></script>
+  <script src="js/palettes.js"></script>
+  <script src="js/backgrounds.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/exporter.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
+      });
+    }
+  </script>
+</body>
+</html>

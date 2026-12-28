@@ -25,14 +25,16 @@ body {
 
 /* Topbar */
 .topbar {
-  height: 58px;
+  min-height: 58px;
+  height: auto;
   background: #070b14;
   border-bottom: 1px solid var(--border);
-  padding: 0 14px;
+  padding: 8px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  flex-wrap: wrap;
   flex-shrink: 0;
 }
 .brand-btn {
@@ -198,8 +200,12 @@ body {
 .field input[type="url"],
 .field input[type="email"],
 .field textarea,
-.field select {
+.field select,
+.menu-editor-card input[type="text"],
+.net-link-card input[type="text"],
+.net-link-card input[type="url"] {
   width: 100%;
+  min-width: 0;
   background: #0b1220;
   border: 1px solid var(--border);
   color: var(--text);
@@ -208,8 +214,17 @@ body {
   font-size: 0.86rem;
   font-family: inherit;
 }
+.menu-editor-card input[type="text"],
+.net-link-card input[type="text"],
+.net-link-card input[type="url"] {
+  background: #070d19;
+}
+.menu-editor-card .inline-head input[type="text"] {
+  flex: 1;
+}
 .field textarea { resize: vertical; min-height: 66px; }
-.field input:focus, .field textarea:focus, .field select:focus {
+.field input:focus, .field textarea:focus, .field select:focus,
+.menu-editor-card input:focus, .net-link-card input:focus {
   outline: none;
   border-color: var(--cyan);
 }
@@ -393,6 +408,30 @@ body {
 /* Responsive (Mobile / Small Screens) */
 @media (max-width: 920px) {
   body { height: auto; min-height: 100vh; overflow: auto; }
+  .topbar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .brand-btn {
+    align-self: flex-start;
+    padding: 2px 4px;
+  }
+  .top-actions {
+    width: 100%;
+    gap: 6px;
+    justify-content: flex-start;
+  }
+  .top-actions .btn,
+  .top-actions .lang-select {
+    font-size: 0.78rem;
+    padding: 6px 9px;
+  }
+  .top-actions .btn-green {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
   .workspace { grid-template-columns: 1fr; }
   .preview-pane { order: -1; height: 48vh; min-height: 320px; }
   .editor-pane { border-right: none; border-top: 1px solid var(--border); }

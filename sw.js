@@ -1,5 +1,5 @@
 // Service Worker EvaMakeR v3.9.5 PROD — Estrategia Network-First (siempre actualizado online + 100% funcional offline)
-var CACHE_NAME = 'evamaker-pwa-v395';
+var CACHE_NAME = 'evamaker-pwa-v395-ga';
 var CORE_ASSETS = [
   './',
   './index.html',

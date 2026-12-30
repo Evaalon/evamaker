@@ -1608,6 +1608,7 @@
     a.download = 'index.html';
     document.body.appendChild(a);
     a.click();
+    if (typeof gtag === 'function') gtag('event', 'evamaker_export_html', { method: 'download' });
     a.remove();
   };
 
@@ -2033,6 +2034,11 @@
     if (keyInp) keyInp.onkeydown = function(ev) { if (ev.key === 'Enter') { ev.preventDefault(); tryActivate(); } };
     var relockBtn2 = document.getElementById('btnRelockPremium');
     if (relockBtn2) relockBtn2.onclick = handleRelock;
+    body.querySelectorAll('a[href*="paypal"]').forEach(function(lk) {
+    lk.addEventListener('click', function() {
+      if (typeof gtag === 'function') gtag('event', 'evamaker_donate_click', { tier: lastLockedTier || 'general' });
+    });
+  });
   }
 
   var btnPremTop = document.getElementById('btnOpenPremium');

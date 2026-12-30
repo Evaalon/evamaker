@@ -1,4 +1,4 @@
-// Sistema de Desbloqueo 100% Independiente por Nivel: Gratis ($0) · PRO ($1.50) · PLUS ($3.00) · PREMIUM ($5.00) + Donativo Libre — EvaMakeR v3.9.5
+// Sistema de Desbloqueo 100% Independiente por Nivel: Gratis ($0) · PRO ($1.50) · PLUS ($3.00) · PREMIUM ($5.00) + Donativo Libre — EvaMakeR v3.9.6
 window.EvaPremium = (function() {
   // Nueva clave v2 para iniciar con todos los candados nuevos visibles y probarlos paso a paso
   var STORAGE_KEY = 'evamaker_premium_v3';
@@ -11,6 +11,23 @@ window.EvaPremium = (function() {
 
   var FREE_BUTTON_STYLES = { pill: true, minimal: true, outline: true };
   var PLUS_BUTTON_STYLES = { magnetic: true, shimmer: true };
+  var FREE_BG_IDS = {
+    none: true,
+    fix_malla_ejecutiva: true,
+    fix_pizarra_elegante: true,
+    fix_papel_artesanal: true,
+    fix_terracota_arena: true,
+    fix_brisa_menta: true,
+    fix_seda_lavanda: true,
+    fix_cuaderno_creativo: true,
+    fix_cielo_nubes: true,
+    fix_cyber_neon: true,
+    fix_pop_retro: true,
+    fix_plano_blueprint: true,
+    fix_concreto_pulido: true,
+    fix_horizonte_urbano: true,
+    fix_marmol_laton: true
+  };
   var PREMIUM_BG_IDS = {
     prem_neon_mesh: true,
     prem_editorial_grain: true,
@@ -157,7 +174,7 @@ window.EvaPremium = (function() {
   }
 
   function getBackgroundTier(id) {
-    if (!id || id === 'none') return 'free';
+    if (!id || id === 'none' || FREE_BG_IDS[id]) return 'free';
     if (PREMIUM_BG_IDS[id]) return 'premium';
     return 'pro';
   }

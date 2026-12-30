@@ -1,4 +1,4 @@
-// Controlador Principal de EvaMakeR (v3.9.5 Modular para VS Code)
+// Controlador Principal de EvaMakeR (v3.9.6 Modular para VS Code)
 (function() {
   var STORAGE_KEY = 'evamaker_vscode_state_v5';
   var PREV_STORAGE_KEY = 'evamaker_vscode_state_v4';
@@ -440,7 +440,7 @@
         + '</button>';
     }).join('');
 
-    var bgsHtml = (window.EVAMAKER_BACKGROUNDS || []).map(function(b) {
+    var renderBgCard = function(b) {
       var bgTier = window.EvaPremium ? window.EvaPremium.getBackgroundTier(b.id) : 'free';
       var locked = window.EvaPremium && window.EvaPremium.isBackgroundLocked(b.id);
       var act = (!locked && !state.bgImage && effBgPreset === b.id) ? 'active' : '';
@@ -451,7 +451,17 @@
         + '<span class="bg-thumb" style="' + b.previewStyle + '"></span>'
         + '<div class="p-meta"><strong>' + esc(t('bg_' + b.id + '_n', b.name)) + tagHtml + '</strong><span>' + esc(t('bg_' + b.id + '_b', b.badge)) + '</span></div>'
         + '</button>';
-    }).join('');
+    };
+    var allBgs = window.EVAMAKER_BACKGROUNDS || [];
+    var freeBgs = allBgs.filter(function(b) { return (window.EvaPremium ? window.EvaPremium.getBackgroundTier(b.id) : 'free') === 'free'; });
+    var proBgs = allBgs.filter(function(b) { return (window.EvaPremium ? window.EvaPremium.getBackgroundTier(b.id) : 'free') === 'pro'; });
+    var premBgs = allBgs.filter(function(b) { return (window.EvaPremium ? window.EvaPremium.getBackgroundTier(b.id) : 'free') === 'premium'; });
+    var bgsHtml = '<div class="bg-group-label free">' + esc(t('bg_grp_free')) + '</div>'
+      + '<div class="bg-gallery-grid">' + freeBgs.map(renderBgCard).join('') + '</div>'
+      + '<div class="bg-group-label pro">' + esc(t('bg_grp_pro')) + '</div>'
+      + '<div class="bg-gallery-grid">' + proBgs.map(renderBgCard).join('') + '</div>'
+      + '<div class="bg-group-label master">' + esc(t('bg_grp_prem')) + '</div>'
+      + '<div class="bg-gallery-grid">' + premBgs.map(renderBgCard).join('') + '</div>';
 
     host.innerHTML = ''
       + '<div class="group-card">'
@@ -560,7 +570,7 @@
       + '<div class="group-card">'
       + '  <div class="group-title"><span>' + esc(t('s1_g4')) + '</span></div>'
       + '  <p style="font-size:0.75rem;color:var(--muted);">' + esc(t('s1_g4_desc')) + '</p>'
-      + '  <div class="bg-gallery-grid">' + bgsHtml + '</div>'
+      + '  <div class="bg-gallery-sections">' + bgsHtml + '</div>'
       + '  <div class="field"><label>' + esc(t('s1_bg_upload')) + '</label>'
       + '    <div style="display:flex;gap:6px;align-items:center;">'
       + '      <input id="fBgFile" type="file" accept="image/*" style="font-size:0.78rem;flex:1;">'
@@ -1809,6 +1819,7 @@
   // === MODAL ACUMULATIVO: PRO ($1.50) · PLUS ($3.00) · PREMIUM ($5.00) + DONATIVO LIBRE (v3.9.3) ===
   var lastLockedFeatureName = '';
   var lastLockedTier = 'pro';
+  var lastActivatedTier = '';
 
   function updatePremiumButtonUI() {
     var btn = document.getElementById('btnOpenPremium');
@@ -1842,6 +1853,7 @@
   function openPremiumModal(featureLabel, reqTier) {
     lastLockedFeatureName = featureLabel || '';
     lastLockedTier = reqTier || 'pro';
+    lastActivatedTier = '';
     renderPremiumModal();
     document.getElementById('modalPremium').classList.add('open');
   }
@@ -1865,7 +1877,9 @@
     var anyUnlocked = !!(mods.pro || mods.plus || mods.premium);
 
     function handleRelock() {
+      if (!confirm(t('prem_confirm_relock'))) return;
       window.EvaPremium.lockAgain();
+      lastActivatedTier = '';
       if (state.templateId === 'creacion_libre' && window.EVAMAKER_TEMPLATES && window.EVAMAKER_TEMPLATES.length) {
         state = stateFromTemplate(window.EVAMAKER_TEMPLATES[0]);
       }
@@ -1946,11 +1960,28 @@
         + '</div>'
       : '';
 
-    var masterCtaHtml = !mods.premium
-      ? '  <a class="donate-master-btn" href="' + esc(window.EvaPremium.getDonateUrl(5, 'premium')) + '" target="_blank" rel="noopener noreferrer">' + esc(t('prem_btn_master_5')) + '</a>'
-      : '';
+    var activatedBanner = '';
+    if (lastActivatedTier) {
+      activatedBanner = '<div class="safety-banner ok">✅ ' + esc(t('prem_activated_ok').replace('{TIER}', lastActivatedTier.toUpperCase())) + '</div>';
+    }
+
+    var primaryCtaHtml = '';
+    if (lastLockedTier === 'pro' && !mods.pro) {
+      primaryCtaHtml = '  <a class="donate-pro-btn" href="' + esc(window.EvaPremium.getDonateUrl(1.5, 'pro')) + '" target="_blank" rel="noopener noreferrer">' + esc(t('prem_btn_pro_150')) + '</a>';
+    } else if (lastLockedTier === 'plus' && !mods.plus) {
+      primaryCtaHtml = '  <a class="donate-plus-btn" href="' + esc(window.EvaPremium.getDonateUrl(3, 'plus')) + '" target="_blank" rel="noopener noreferrer">' + esc(t('prem_btn_plus_3')) + '</a>';
+    } else if (lastLockedTier === 'premium' && !mods.premium) {
+      primaryCtaHtml = '  <a class="donate-master-btn" href="' + esc(window.EvaPremium.getDonateUrl(5, 'premium')) + '" target="_blank" rel="noopener noreferrer">' + esc(t('prem_btn_master_5')) + '</a>';
+    } else if (!mods.pro) {
+      primaryCtaHtml = '  <a class="donate-pro-btn" href="' + esc(window.EvaPremium.getDonateUrl(1.5, 'pro')) + '" target="_blank" rel="noopener noreferrer">' + esc(t('prem_btn_pro_150')) + '</a>';
+    } else if (!mods.plus) {
+      primaryCtaHtml = '  <a class="donate-plus-btn" href="' + esc(window.EvaPremium.getDonateUrl(3, 'plus')) + '" target="_blank" rel="noopener noreferrer">' + esc(t('prem_btn_plus_3')) + '</a>';
+    } else if (!mods.premium) {
+      primaryCtaHtml = '  <a class="donate-master-btn" href="' + esc(window.EvaPremium.getDonateUrl(5, 'premium')) + '" target="_blank" rel="noopener noreferrer">' + esc(t('prem_btn_master_5')) + '</a>';
+    }
 
     body.innerHTML = ''
+      + activatedBanner
       + lockedBanner
       + statusRow
       + proBoxHtml
@@ -1958,13 +1989,14 @@
       + masterBoxHtml
       + '<div class="group-card" style="gap:9px;">'
       + '  <div class="group-title"><span>' + esc(t('prem_step1_title')) + '</span></div>'
+      + '  <p class="prem-indep-note">' + esc(t('prem_indep_note')) + '</p>'
       + '  <div class="donate-presets-4">'
       + '    <a class="donate-chip" href="' + esc(window.EvaPremium.getDonateUrl(1.5, 'pro')) + '" target="_blank" rel="noopener noreferrer">👑 $1.50 PRO</a>'
       + '    <a class="donate-chip" style="background:rgba(139,92,246,0.2);border-color:rgba(167,139,250,0.6);color:#ede9fe;" href="' + esc(window.EvaPremium.getDonateUrl(3, 'plus')) + '" target="_blank" rel="noopener noreferrer">💎 $3 PLUS</a>'
       + '    <a class="donate-chip" style="background:rgba(236,72,153,0.22);border-color:rgba(244,114,182,0.65);color:#fce7f3;" href="' + esc(window.EvaPremium.getDonateUrl(5, 'premium')) + '" target="_blank" rel="noopener noreferrer">🏆 $5 PREM</a>'
       + '    <a class="donate-chip" href="' + esc(window.EvaPremium.getDonateUrl(0, 'free_support')) + '" target="_blank" rel="noopener noreferrer">💚 Libre</a>'
       + '  </div>'
-      + masterCtaHtml
+      + primaryCtaHtml
       + '  <a class="donate-main-btn" href="' + esc(window.EvaPremium.getDonateUrl(0, 'free_support')) + '" target="_blank" rel="noopener noreferrer">' + esc(t('prem_btn_free_donate')) + '</a>'
       + '  <p style="font-size:0.74rem;color:var(--muted);text-align:center;">' + esc(t('prem_card_note')) + '</p>'
       + '</div>'
@@ -1991,6 +2023,7 @@
       }
       fb.style.display = 'none';
       lastLockedFeatureName = '';
+      lastActivatedTier = res.tier || '';
       updatePremiumButtonUI();
       renderPremiumModal();
       renderStep();

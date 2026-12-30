@@ -1,4 +1,4 @@
-// Motor Exportador de EvaMakeR v3.9.5: genera un archivo index.html 100% autónomo (offline/online)
+// Motor Exportador de EvaMakeR v3.9.6: genera un archivo index.html 100% autónomo (offline/online)
 window.EvaExporter = (function() {
 
   function escHtml(str) {
@@ -41,7 +41,7 @@ window.EvaExporter = (function() {
     var pay = state.payments || {};
     var bgPresetId = state.bgPreset || 'none';
     var bgPresetObj = (window.getBackgroundById ? window.getBackgroundById(bgPresetId) : { id: 'none', group: 'base' });
-    var effectiveBgImage = state.bgImage || (bgPresetObj.group === 'scene' ? bgPresetObj.dataUri : '');
+    var effectiveBgImage = state.bgImage || ((bgPresetObj.group === 'scene' || bgPresetObj.group === 'fixed') ? bgPresetObj.dataUri : '');
     var isAnimatedBg = !state.bgImage && bgPresetObj.group === 'animated';
 
     var payload = {
@@ -207,6 +207,8 @@ window.EvaExporter = (function() {
     var animBgCss = '';
     if (isAnimatedBg) {
       var veilOpacity = Math.max(0.08, Math.min(0.88, bgOverlayAlpha * 0.78)).toFixed(2);
+      var animBaseHtml = '<div class="eva-anim-base" aria-hidden="true"></div>';
+      var animBaseCss = 'html{background:var(--page-bg);}body.has-anim-bg{background:transparent!important;}.eva-anim-base{position:fixed;inset:0;z-index:-3;pointer-events:none;background:var(--page-bg);}';
       if (bgPresetId === 'anim_aurora') {
         animBgHtml = '<div class="eva-anim-bg eva-bg-aurora" aria-hidden="true"></div><div class="eva-anim-veil" aria-hidden="true"></div>\n';
         animBgCss = '.eva-anim-bg{position:fixed;inset:0;z-index:-2;pointer-events:none;}'
@@ -257,6 +259,7 @@ window.EvaExporter = (function() {
           + '.eva-anim-veil{position:fixed;inset:0;z-index:-1;pointer-events:none;background:rgba(' + pageBgRgb + ',' + (veilOpacity * 0.35).toFixed(2) + ');}'
           + '.eva-bg-tech-grid::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(' + accentRgb + ',0.16) 1px,transparent 1px),linear-gradient(90deg,rgba(' + accentRgb + ',0.16) 1px,transparent 1px);background-size:36px 36px;mask-image:radial-gradient(circle at 50% 35%, #000 35%, transparent 82%);-webkit-mask-image:radial-gradient(circle at 50% 35%, #000 35%, transparent 82%);}\n';
       }
+      if (animBgHtml) { animBgHtml = animBaseHtml + animBgHtml; animBgCss = animBaseCss + animBgCss; }
     }
 
     var marqueeHtml = '';
@@ -1443,6 +1446,7 @@ window.EvaExporter = (function() {
       + (payload.skeletonRise ? 'skeleton-rise-mode ' : '')
       + (payload.showSideShareTab ? 'has-side-share ' : '')
       + (payload.showWaFloat ? 'has-wa-float ' : '')
+      + (isAnimatedBg ? 'has-anim-bg ' : '')
       + 'btn-fx-' + escHtml(payload.buttonStyle || 'pill');
 
     var langWidgetHtml = payload.showLangWidget
@@ -1956,7 +1960,7 @@ window.EvaExporter = (function() {
       + 'body.glass-mode .detail-article{background:rgba(' + cardBgRgb + ',0.62)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:rgba(255,255,255,0.20)!important;}\n'
       + '.detail-article p{margin-bottom:1.1rem;}\n'
       + '.detail-article p:last-child{margin-bottom:0;}\n'
-      + '/* === EvaMakeR v3.9.5: Carga Esqueleto + Subida Progresiva, Buscador Guiado, Telón Cristal (+) y Pestaña Compartir + Globo === */\n'
+      + '/* === EvaMakeR v3.9.6: Carga Esqueleto + Subida Progresiva, Buscador Guiado, Telón Cristal (+) y Pestaña Compartir + Globo === */\n'
       + '/* 1. PREMIUM: Carga Esqueleto (Shimmer) + Subida Progresiva de Letras e Imágenes (compatible 100% con Zoom Lento) */\n'
       + '.sk-stage{padding:.5rem 0 1.5rem;}\n'
       + '.sk-shimmer{background:linear-gradient(90deg,var(--soft) 20%,rgba(' + accentRgb + ',0.26) 50%,var(--soft) 80%);background-size:220% 100%;animation:evaSkShimmer 1.05s ease-in-out infinite;}\n'

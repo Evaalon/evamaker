@@ -910,3 +910,60 @@ body {
 .tstat-pill.on-pro { background: rgba(251,191,36,0.18); border-color: #fbbf24; color: #fde68a; }
 .tstat-pill.on-plus { background: rgba(139,92,246,0.22); border-color: #a78bfa; color: #ede9fe; }
 .tstat-pill.on-master { background: rgba(236,72,153,0.24); border-color: #f472b6; color: #fce7f3; }
+
+
+/* === EvaMakeR v3.9.6 Additions (14 Fondos Fijos Gratis & Claridad Donativos) === */
+.bg-gallery-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bg-group-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: 7px;
+  margin-top: 2px;
+}
+.bg-group-label.free {
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.32);
+}
+.bg-group-label.pro {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fde68a;
+  border: 1px solid rgba(245, 158, 11, 0.32);
+}
+.bg-group-label.master {
+  background: rgba(236, 72, 153, 0.15);
+  color: #fbcfe8;
+  border: 1px solid rgba(244, 114, 182, 0.36);
+}
+.prem-indep-note {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+  background: rgba(6, 182, 212, 0.10);
+  border: 1px solid rgba(6, 182, 212, 0.30);
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+.donate-pro-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  color: #1c1102;
+  font-weight: 900;
+  font-size: 0.92rem;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(245, 158, 11, 0.28);
+  transition: .16s;
+}
+.donate-pro-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }

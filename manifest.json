@@ -1,7 +1,7 @@
 {
   "name": "EvaMakeR — Creador Universal de Páginas Web",
   "short_name": "EvaMakeR",
-  "description": "Crea tu página web profesional sin saber programar. 24 plantillas gratis, 7 idiomas offline y exportación en un solo index.html.",
+  "description": "Crea tu página web profesional sin saber programar. 23 plantillas gratis + #24 Libre PREMIUM, 14 fondos fijos gratis, 7 idiomas offline y exportación en un solo index.html.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

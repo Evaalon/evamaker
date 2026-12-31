@@ -2067,6 +2067,7 @@ window.EvaExporter = (function() {
       + sideShareHtml
       + '<script>\n' + clientScript + '\n</script>\n'
       + langWidgetHtml
+      + (window.EvaMakeRFX ? window.EvaMakeRFX.getExportSnippet() : '')
       + '</body>\n'
       + '</html>';
   }

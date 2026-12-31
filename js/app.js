@@ -2078,4 +2078,13 @@
 
   renderStep();
   updatePreview();
+  if (window.EvaMakeRFX) {
+    var esPrem = typeof isPremiumUnlocked === 'function'
+      ? !!isPremiumUnlocked('premium')
+      : !!(window.EvaPremium && typeof window.EvaPremium.isUnlocked === 'function' && window.EvaPremium.isUnlocked('premium'));
+    EvaMakeRFX.mountPanel('#evamaker-fx-panel', {
+      isPremium: esPrem,
+      onChange: function () { updatePreview(); }
+    });
+  }
 })();

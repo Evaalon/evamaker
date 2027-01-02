@@ -126,6 +126,7 @@ window.EvaPremium = (function() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch (e) {}
+    if (window.EvaMakeRFX) window.EvaMakeRFX.setPremium(!!next.premium);
     return { ok: true, tier: activatedTier, modules: { pro: next.pro, plus: next.plus, premium: next.premium } };
   }
 

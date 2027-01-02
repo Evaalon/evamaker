@@ -1,5 +1,5 @@
-// Service Worker EvaMakeR v3.9.6 PROD — Estrategia Network-First (siempre actualizado online + 100% funcional offline)
-var CACHE_NAME = 'evamaker-pwa-v396-fondos';
+// Service Worker EvaMakeR v3.9.7 PROD — Estrategia Network-First (siempre actualizado online + 100% funcional offline)
+var CACHE_NAME = 'evamaker-pwa-v397-fondos';
 var CORE_ASSETS = [
   './',
   './index.html',
@@ -15,7 +15,8 @@ var CORE_ASSETS = [
   './js/app.js',
   './icons/icon.svg',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './evamaker-fx-webgl.js',
 ];
 
 self.addEventListener('install', function(event) {
